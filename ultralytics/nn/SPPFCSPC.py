@@ -5,8 +5,33 @@ from timm.models.layers import DropPath
 
 
 class SPPFCSPC(nn.Module):
+    """SPPF with a Cross Stage Partial connection (three chained max-pools, spatial size unchanged)."""
+
+    def __init__(self, c1, c2, k=5, e=0.5):
+        super().__init__()
+        c_ = int(2 * c2 * e)  # hidden channels
+        self.cv1 = Conv(c1, c_, 1, 1)
+        self.cv2 = Conv(c1, c_, 1, 1)  # lower (shortcut) branch
+        self.cv3 = Conv(c_, c_, 3, 1)
+        self.cv4 = Conv(c_, c_, 1, 1)
+        self.m = nn.MaxPool2d(kernel_size=k, stride=1, padding=k // 2)
+        self.cv5 = Conv(4 * c_, c_, 1, 1)
+        self.cv6 = Conv(c_, c_, 3, 1)
+        self.cv7 = Conv(2 * c_, c2, 1, 1)
+
+    def forward(self, x):
+        x1 = self.cv4(self.cv3(self.cv1(x)))
+        p1 = self.m(x1)
+        p2 = self.m(p1)
+        y1 = self.cv6(self.cv5(torch.cat((x1, p1, p2, self.m(p2)), 1)))
+        return self.cv7(torch.cat((y1, self.cv2(x)), 1))
+
+
+class GAMAttention(nn.Module):
+    """Global Attention Mechanism (channel + spatial attention). Not used by YOLOv8n-SPTS."""
+
     def __init__(self, in_channels, c2, rate=4):
-        super(SPPFCSPC, self).__init__()
+        super().__init__()
 
         self.channel_attention = nn.Sequential(
             nn.Linear(in_channels, int(in_channels / rate)),

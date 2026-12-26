@@ -8,7 +8,7 @@ import torch
 import torch.nn as nn
 
 __all__ = ('Conv', 'Conv2', 'LightConv', 'DWConv', 'DWConvTranspose2d', 'ConvTranspose', 'Focus', 'GhostConv',
-           'ChannelAttention', 'SpatialAttention', 'CBAM', 'Concat', 'RepConv')
+           'ChannelAttention', 'SpatialAttention', 'CBAM', 'Concat', 'RepConv', 'SPDConv')
 
 
 def autopad(k, p=None, d=1):  # kernel, padding, dilation
@@ -158,6 +158,23 @@ class GhostConv(nn.Module):
 
 
 class SPDConv(nn.Module):
+    """SPD-Conv: a space-to-depth layer followed by a non-strided convolution (https://arxiv.org/abs/2208.05148).
+
+    Halves the spatial size without discarding pixels: (c1, H, W) -> (4 * c1, H / 2, W / 2) -> (c2, H / 2, W / 2).
+    """
+
+    def __init__(self, c1, c2, k=3, act=True):
+        """Initializes SPDConv with input channels, output channels, kernel size and activation."""
+        super().__init__()
+        self.conv = Conv(c1 * 4, c2, k, 1, act=act)
+
+    def forward(self, x):
+        """Slices x into 4 sub-maps, concatenates them on the channel axis and applies the non-strided convolution."""
+        return self.conv(
+            torch.cat((x[..., ::2, ::2], x[..., 1::2, ::2], x[..., ::2, 1::2], x[..., 1::2, 1::2]), 1))
+
+
+class RepConv(nn.Module):
 
     default_act = nn.SiLU()  # default activation
 
