@@ -1,17 +1,28 @@
-#coding:utf-8
+# coding:utf-8
+"""Train and evaluate YOLOv8n-SPTS on VisDrone2019-DET with the settings given in the paper.
+
+python train.py                                                      # YOLOv8n-SPTS
+python train.py --model ultralytics/cfg/models/v8/yolov8n.yaml       # YOLOv8n baseline, same settings
+"""
+import argparse
+
 from ultralytics import YOLO
 
-# 加载训练模型
-#model = YOLO("ultralytics/cfg/models/v8/yolov8_SEAttention.yaml").load('yolov8n.pt')
-#model = YOLO("ultralytics/cfg/models/v8/yolov8_ECAAttention.yaml").load('yolov8n.pt')
-model = YOLO("ultralytics/cfg/models/v8/yolov8_SPTS.yaml").load('yolov8n.pt')
-#model = YOLO("ultralytics/cfg/models/v8/yolov8_PHCFE.yaml").load('yolov8n.pt')
-#model = YOLO("ultralytics/cfg/models/v8/yolov8_CFFAttention.yaml").load('yolov8n.pt')
+if __name__ == '__main__':
+    p = argparse.ArgumentParser()
+    p.add_argument('--model', default='ultralytics/cfg/models/v8/yolov8_SPTS.yaml')
+    p.add_argument('--weights', default='yolov8n.pt', help="COCO weights to initialise from, '' for from scratch")
+    p.add_argument('--data', default='VisDrone.yaml', help='downloaded automatically on first use')
+    p.add_argument('--epochs', type=int, default=300)
+    p.add_argument('--batch', type=int, default=16)
+    p.add_argument('--device', default=None)
+    a = p.parse_args()
 
-# Use the model
-# if __name__ == '__main__':
-#     # Use the model
-     #results = model.train(data='datasets/PoseData/data.yaml', epochs=250, batch=4)  # 训练模型
-
-
-
+    model = YOLO(a.model)
+    if a.weights:
+        model.load(a.weights)
+    # Paper: 640x640, 300 epochs, early stopping at 50, SGD, everything else default
+    model.train(data=a.data, epochs=a.epochs, patience=50, imgsz=640, batch=a.batch, optimizer='SGD', device=a.device)
+    for split in ('val', 'test'):
+        m = model.val(data=a.data, split=split, imgsz=640)
+        print(split, {k: round(float(v), 4) for k, v in m.results_dict.items()})
