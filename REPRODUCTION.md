@@ -6,11 +6,13 @@
 
 Run on 28–30 Dec 2026 with code at commit `2497cfc`: one formal run per model, followed by control experiments (section 5).
 
-Because the original experiment data and parameters have been lost, the experiments were redone on different hardware and software, and the results differ from the paper. Whether the change of hardware and software contributed to the difference has not been tested.
+**Author's statement:** The author states that the results in the paper were correct at the time. The re-run used a different environment and gave different numbers. In the re-run, YOLOv8n-SPTS still improves on YOLOv8n, with mAP50 higher by 3.38 points on val and 2.43 points on test-dev, a smaller gain than in the paper. The original parameters are being requested from the original laboratory, and a comparison will be added once they are available.
+
+Because the original experiment records and parameters are not currently at hand, the experiments were redone, and the results differ from the paper. The hardware and software are different, and the code may differ from what was used for the paper. Whether these differences caused the gap has not been tested.
 
 With both models trained under the same settings, YOLOv8n-SPTS still improves on YOLOv8n: mAP50 is 3.38 points higher on val and 2.43 points higher on test-dev. This is much less than the 10.8 points in the paper.
 
-**The paper's numbers were not reproduced.** YOLOv8n-SPTS beats the YOLOv8n baseline on all four metrics on both val and test, but both models are well below Table 1, and the gain is also much smaller than reported. The original training records can no longer be found (see [Original records](#original-records)), so the paper's runs could not be compared directly.
+**The paper's numbers were not reproduced.** YOLOv8n-SPTS beats the YOLOv8n baseline on all four metrics on both val and test, but both models are well below Table 1, and the gain is also much smaller than reported. The original training records are not currently available (see [Original records](#original-records)), so the paper's runs could not be compared directly.
 
 ### 1. Results
 
@@ -173,7 +175,7 @@ Training parameters and per-epoch metrics for all five full training runs, the w
 
 ### Original records
 
-A read-only search of the author's user folder on the current computer found no original weights, `results.csv`, `args.yaml` or VisDrone training logs. The older SPTS logs in `runs/detect/train4` and `train8` used a different dataset (`PoseData`) and contain no results. The author has confirmed that the original records, including any on an older computer, can no longer be found. The numbers in Table 1 therefore cannot be checked against the original runs.
+A read-only search of the author's user folder on the current computer found no original weights, `results.csv`, `args.yaml` or VisDrone training logs. The older SPTS logs in `runs/detect/train4` and `train8` used a different dataset (`PoseData`) and contain no results. The author has no copy of the original records, including on an older computer, and is requesting the original parameters from the original laboratory. Until they are available, the numbers in Table 1 cannot be checked against the original runs.
 
 ---
 
@@ -181,11 +183,13 @@ A read-only search of the author's user folder on the current computer found no 
 
 运行时间为 2026 年 12 月 28 至 30 日，代码为 commit `2497cfc`。每个模型正式跑一次，之后做了对照实验（第 5 节）。
 
-由于原始实验数据和参数丢失，我们在新的设备和软件环境上重做了实验，结果与论文不同。设备和软件环境的变化是否造成了差异，没有验证过。
+**作者声明：** 作者表示，论文结果在当时是正确的。这次重做的环境与当时不同，得到的数字也不同。重做实验中，YOLOv8n-SPTS 相对 YOLOv8n 仍有提升，mAP50 在 val 上高 3.38 个百分点，在 test-dev 上高 2.43 个百分点，提升幅度小于论文。目前正在向原实验室索要当时的参数，拿到后会补充对比结果。
+
+由于目前手头没有原始实验记录和参数，我们重做了实验，结果与论文不同。这次的设备和软件环境与当时不同，代码也可能与当时不同。这些不同是否造成了差距，没有验证过。
 
 在相同的训练设置下，YOLOv8n-SPTS 相对 YOLOv8n 仍有提升：mAP50 在 val 上高 3.38 个百分点，在 test-dev 上高 2.43 个百分点，明显小于论文中的 10.8 个百分点。
 
-**本次没有复现出论文的数字。** YOLOv8n-SPTS 在 val 和 test 上的四项指标都高于 YOLOv8n 基线，但两个模型都明显低于论文表 1，提升幅度也比论文小得多。原始训练记录已找不到（见[原始记录](#原始记录)），所以无法与论文当时的运行直接比对。
+**本次没有复现出论文的数字。** YOLOv8n-SPTS 在 val 和 test 上的四项指标都高于 YOLOv8n 基线，但两个模型都明显低于论文表 1，提升幅度也比论文小得多。目前没有原始训练记录（见[原始记录](#原始记录)），所以无法与论文当时的运行直接比对。
 
 ### 1. 结果对比
 
@@ -348,4 +352,4 @@ A read-only search of the author's user folder on the current computer found no 
 
 ### 原始记录
 
-在作者当前电脑的用户文件夹里做了只读搜索，没有找到原始权重、`results.csv`、`args.yaml` 或 VisDrone 训练日志。`runs/detect/train4` 和 `train8` 里的旧 SPTS 日志用的是另一个数据集（`PoseData`），也没有结果。作者已确认，原始记录（包括旧电脑上的）已找不到，因此表 1 的数字无法与当时的运行核对。
+在作者当前电脑的用户文件夹里做了只读搜索，没有找到原始权重、`results.csv`、`args.yaml` 或 VisDrone 训练日志。`runs/detect/train4` 和 `train8` 里的旧 SPTS 日志用的是另一个数据集（`PoseData`），也没有结果。作者手头（包括旧电脑上）没有原始记录，正在向原实验室索要当时的参数。拿到之前，表 1 的数字无法与当时的运行核对。
