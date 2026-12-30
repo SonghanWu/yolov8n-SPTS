@@ -6,6 +6,10 @@
 
 Run on 28–30 Dec 2026 with code at commit `2497cfc`: one formal run per model, followed by control experiments (section 5).
 
+Because the original experiment data and parameters have been lost, the experiments were redone on different hardware and software, and the results differ from the paper. Whether the change of hardware and software contributed to the difference has not been tested.
+
+With both models trained under the same settings, YOLOv8n-SPTS still improves on YOLOv8n: mAP50 is 3.38 points higher on val and 2.43 points higher on test-dev. This is much less than the 10.8 points in the paper.
+
 **The paper's numbers were not reproduced.** YOLOv8n-SPTS beats the YOLOv8n baseline on all four metrics on both val and test, but both models are well below Table 1, and the gain is also much smaller than reported. The original training records can no longer be found (see [Original records](#original-records)), so the paper's runs could not be compared directly.
 
 ### 1. Results
@@ -176,6 +180,10 @@ A read-only search of the author's user folder on the current computer found no 
 ## 中文
 
 运行时间为 2026 年 12 月 28 至 30 日，代码为 commit `2497cfc`。每个模型正式跑一次，之后做了对照实验（第 5 节）。
+
+由于原始实验数据和参数丢失，我们在新的设备和软件环境上重做了实验，结果与论文不同。设备和软件环境的变化是否造成了差异，没有验证过。
+
+在相同的训练设置下，YOLOv8n-SPTS 相对 YOLOv8n 仍有提升：mAP50 在 val 上高 3.38 个百分点，在 test-dev 上高 2.43 个百分点，明显小于论文中的 10.8 个百分点。
 
 **本次没有复现出论文的数字。** YOLOv8n-SPTS 在 val 和 test 上的四项指标都高于 YOLOv8n 基线，但两个模型都明显低于论文表 1，提升幅度也比论文小得多。原始训练记录已找不到（见[原始记录](#原始记录)），所以无法与论文当时的运行直接比对。
 
