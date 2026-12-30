@@ -27,7 +27,8 @@ python train.py --model ultralytics/cfg/models/v8/yolov8n.yaml   # YOLOv8n basel
 
 ### Status
 
-- The results in the paper have **not yet been reproduced with the current code**, and no trained YOLOv8n-SPTS weights are available here yet.
+- **The paper's results were not reproduced with the current code (Dec 2026).** On VisDrone val, mAP50 was 38.6% for YOLOv8n-SPTS (paper: 52.6%) and 35.2% for the YOLOv8n baseline (paper: 41.8%). On test-dev it was 31.0% and 28.6%. The cause of the gap has not been determined. See [REPRODUCTION.md](REPRODUCTION.md) for full results, settings and analysis.
+- No trained YOLOv8n-SPTS weights are available here yet.
 - **Correction (Dec 2026):** earlier versions of this repository had a config and `SPDConv` / `SPPFCSPC` modules that did not match the paper. The files in `models/` were official Ultralytics checkpoints, not YOLOv8n-SPTS weights, and the README's demo images and training results did not come from YOLOv8n-SPTS on VisDrone. These have been fixed or removed. Please do not use the earlier files for comparison.
 - `runs/detect/` holds logs from other experiments, not the paper's.
 
@@ -49,7 +50,8 @@ python train.py --model ultralytics/cfg/models/v8/yolov8n.yaml   # YOLOv8n basel
 
 ### 当前状态
 
-- **当前代码尚未复现论文结果**，也暂未提供 YOLOv8n-SPTS 的训练权重。
+- **用当前代码重跑，没有复现出论文结果（2026 年 12 月）。** 在 VisDrone val 上，YOLOv8n-SPTS 的 mAP50 为 38.6%（论文 52.6%），YOLOv8n 基线为 35.2%（论文 41.8%）；在 test-dev 上分别为 31.0% 和 28.6%。差距原因尚未确定。完整结果、设置和分析见 [REPRODUCTION.md](REPRODUCTION.md#中文)。
+- 暂未提供 YOLOv8n-SPTS 的训练权重。
 - **更正（2026 年 12 月）：** 本仓库早期版本的配置及 `SPDConv` / `SPPFCSPC` 实现与论文不一致；`models/` 中的文件是 Ultralytics 官方权重，不是 YOLOv8n-SPTS 权重；README 中的演示图和训练结果也不是 YOLOv8n-SPTS 在 VisDrone 上的结果。以上内容已修正或移除，请勿使用早期文件做对比。
 - `runs/detect/` 是其他实验的日志，与论文无关。
 
