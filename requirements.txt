@@ -21,13 +21,16 @@ seaborn>=0.11.0
 # Training utilities
 PyYAML>=5.4.0
 tqdm>=4.64.0
+requests>=2.23.0
+psutil
+py-cpuinfo
+thop>=0.1.1  # FLOPs calculation
 
 # Attention mechanisms dependencies
 scipy>=1.7.0
 
 # Optional: For better performance
 # tensorboard>=2.11.0  # Training visualization
-# thop>=0.1.1  # FLOPs calculation
 
 # Optional: Export formats
 # onnx>=1.12.0  # ONNX export

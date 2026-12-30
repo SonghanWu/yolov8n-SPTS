@@ -169,7 +169,7 @@ No further training is planned. Times are estimates for the same laptop, assumin
 | C1 | SPTS, seeds 1 and 2 | Is the SPTS gain stable? | 29 h |
 | C2 | Baseline plus one module at a time: SPD-Conv, SPPFCSPC, TSFP | Which module contributes what? | 18–43 h |
 
-The logs and weights from these runs are kept locally and are not in this repository.
+Training parameters and per-epoch metrics for all five full training runs, the weights of the two formal runs, and the scripts are in [`reproduction/`](reproduction/README.md). The full console logs are kept locally.
 
 ### Original records
 
@@ -344,7 +344,7 @@ A read-only search of the author's user folder on the current computer found no 
 | C1 | SPTS，随机种子 1 和 2 | SPTS 的提升是否稳定 | 29 小时 |
 | C2 | 基线每次只加一个模块：SPD-Conv、SPPFCSPC、TSFP | 各模块分别贡献多少 | 18–43 小时 |
 
-这些运行的日志和权重保存在本地，没有放进本仓库。
+五次完整训练的参数和每轮指标、两次正式训练的权重以及脚本都在 [`reproduction/`](reproduction/README.md)。完整的控制台日志保存在本地。
 
 ### 原始记录
 
