@@ -4,9 +4,9 @@
 
 ## English
 
-Run on 28–29 Dec 2026 with code at commit `2497cfc`, one formal run per model.
+Run on 28–30 Dec 2026 with code at commit `2497cfc`: one formal run per model, followed by control experiments (section 5).
 
-**The paper's numbers were not reproduced.** YOLOv8n-SPTS beats the YOLOv8n baseline on all four metrics on both val and test, but both models are well below Table 1, and the gain is also much smaller than reported. No original training records were found (see [Original records](#original-records)), so the paper's runs could not be compared directly.
+**The paper's numbers were not reproduced.** YOLOv8n-SPTS beats the YOLOv8n baseline on all four metrics on both val and test, but both models are well below Table 1, and the gain is also much smaller than reported. The original training records can no longer be found (see [Original records](#original-records)), so the paper's runs could not be compared directly.
 
 ### 1. Results
 
@@ -42,7 +42,7 @@ All values in %, differences in percentage points. `best.pt` is selected on val,
 | This run, val | +3.56 | +2.69 | +3.38 | +2.36 |
 | This run, test-dev | +3.09 | +1.40 | +2.43 | +1.40 |
 
-With one run per model, the variation between random seeds is unknown.
+These are the main results, from one formal run per model with seed 0. Two more baseline seeds are reported in section 5. SPTS was run with one seed only, so its variation between seeds is unknown.
 
 **Per-class mAP50, baseline → SPTS**
 
@@ -95,10 +95,12 @@ How the two runs differed from each other:
 
 - **The gap is not specific to SPTS.** The unmodified YOLOv8n baseline is also 6.63 points below the paper in val mAP50.
 - **The choice of split does not explain it.** Neither val nor test-dev matches Table 1 for either model.
-- **These runs were not cut short.** After epoch 200, val mAP50 rose by at most 0.3 points for either model. This holds for the settings used here only.
+- **These runs were not cut short.** After epoch 200, val mAP50 rose by at most 0.3 points in every run, including the control runs. This holds for the settings used here only.
 - **The label conversion did not lose boxes.** The number of labels matches the valid annotations in every image of all three splits.
 - **The 300-detections-per-image limit is not a major factor.** Only 3 of 548 val images and 7 of 1610 test-dev images contain more than 300 objects.
 - **Pretrained weights did not help both models equally.** 319 of 355 items were loaded for the baseline but only 49 of 427 for SPTS. The effect on accuracy has not been measured.
+- **The seeds and batch sizes tried do not explain the baseline gap.** Four baseline runs (seeds 0, 1, 2 at batch 8; seed 0 at batch 16) gave val mAP50 between 34.94 and 35.94. The highest is still 5.86 points below the paper (A2, A3).
+- **Evaluation input size does not explain the SPTS numbers.** At 640, 800, 960 and 1280, val mAP50 for SPTS was at most 42.99, against 52.6 in the paper. Even on its own training images at 640 it reached only 48.23 (A1).
 
 #### Possible (not verified)
 
@@ -106,46 +108,76 @@ How the two runs differed from each other:
 |---|---|---|
 | The paper used a different Ultralytics version or codebase | The paper compares against YOLOv10n, which is not in this repository's 8.0.227 code, so at least that model was run with other code | Find the original code, or repeat the baseline with another version |
 | Little pretraining held back the SPTS gain | 49/427 vs 319/355 items loaded | Train both from scratch (B1, B2) |
-| Batch size | Not stated in the paper. Gradients are accumulated to a nominal batch of 64 either way, so the effect may be limited | Baseline at batch 16 (A3) |
-| Random variation | Only one run per model | More seeds (A2, C1) |
+| The paper's baseline was evaluated at a larger input size | At 960, the baseline here gives mAP50 42.08 and mAP50-95 25.41, close to Table 1. Against it: the paper states 640, P is still 4.95 points lower, and SPTS does not match at any size, so this may be coincidence | Original evaluation command or logs |
+| Random variation or batch size affects SPTS more than the baseline | SPTS was run with one seed and one batch size only | More SPTS seeds (C1); SPTS at batch 16 on a larger GPU |
 | The original SPTS network differs from this one | Strides and some other details are not given in the paper | Original config, or module ablation (C2) |
 
 Fig. 6 gives one more clue: by eye, its curves end close to the Table 1 values. Table 1 may therefore come from val, since training curves are normally computed on val. Those curves are also still rising at epoch 300, while the runs here flatten after about epoch 200. This is a reading of a small figure, not a measurement.
 
 #### Unknown
 
-- Why the baseline is 6.63 points lower in val mAP50: **cause not determined.**
+- Why the baseline is 6.63 points lower in val mAP50 (5.86 to 6.86 across the four baseline runs): **cause not determined.**
 - Why the SPTS gain is +3.38 rather than +10.8 points: **cause not determined.**
 
-### 5. Proposed control experiments (not run)
+### 5. Control experiments
 
-Times are estimates for the same laptop, from the measured averages of 73 s (baseline) and 172 s (SPTS) per epoch, assuming all 300 epochs. Early stopping would shorten them.
+These supplement the results in section 1 and do not replace them. The settings were fixed before the runs started, and everything was evaluated on val only (plus the training split in A1). All runs finished normally and all are listed, except a one-epoch trial that checked whether batch 16 fits in memory. Values in %.
+
+**A1. Existing `best.pt` files at other input sizes (evaluation only)**
+
+| Model | Split, input size | P | R | mAP50 | mAP50-95 |
+|---|---|---|---|---|---|
+| YOLOv8n | val, 640 | 45.95 | 34.89 | 35.17 | 20.58 |
+| YOLOv8n | val, 800 | 50.12 | 38.32 | 39.82 | 23.81 |
+| YOLOv8n | val, 960 | 49.15 | 41.77 | 42.08 | 25.41 |
+| YOLOv8n | val, 1280 | 51.17 | 43.37 | 43.93 | 26.38 |
+| YOLOv8n | train, 640 | 57.03 | 41.18 | 44.23 | 26.68 |
+| YOLOv8n-SPTS | val, 640 | 49.54 | 37.59 | 38.56 | 22.95 |
+| YOLOv8n-SPTS | val, 800 | 50.66 | 41.57 | 42.18 | 25.41 |
+| YOLOv8n-SPTS | val, 960 | 49.75 | 42.90 | 42.99 | 25.84 |
+| YOLOv8n-SPTS | val, 1280 | 50.48 | 42.76 | 42.03 | 24.68 |
+| YOLOv8n-SPTS | train, 640 | 58.07 | 45.03 | 48.23 | 29.41 |
+
+These used evaluation batch 4, so val at 640 differs from section 1 by up to 0.03 points.
+
+**A2 and A3. Baseline with other seeds and batch 16 (val, 640)**
+
+| Run | Seed | Batch | Epochs (best) | P | R | mAP50 | mAP50-95 |
+|---|---|---|---|---|---|---|---|
+| Formal baseline | 0 | 8 | 273 (223) | 45.98 | 34.90 | 35.17 | 20.58 |
+| A2 | 1 | 8 | 300 (264) | 46.59 | 35.36 | 35.94 | 21.03 |
+| A2 | 2 | 8 | 236 (186) | 46.59 | 34.36 | 35.28 | 20.66 |
+| A3 | 0 | 16 | 227 (177) | 44.08 | 35.31 | 34.94 | 20.38 |
+| Paper, Table 1 | – | – | – | 54.1 | 39.8 | 41.8 | 24.9 |
+
+- **Seeds.** Over the three seeds at batch 8, mAP50 averages 35.46 and spans 0.77 points. Three runs give only a rough idea of the spread.
+- **Batch.** Batch 16 changed mAP50 by -0.23 points against the formal baseline, less than the spread between seeds. P fell by 1.90 points, more than the 0.61-point spread between seeds, but with a single batch 16 run this cannot be attributed to batch size.
+- **SPTS against all baseline runs.** The one SPTS run (mAP50 38.55) is above all four baseline runs on all four metrics, by 2.61 to 3.61 points in mAP50. The paper reports +10.8.
+
+**Not run**
+
+No further training is planned. Times are estimates for the same laptop, assuming all 300 epochs.
 
 | ID | Experiment | Question | Time |
 |---|---|---|---|
-| A1 | Evaluate the existing `best.pt` files on val at other input sizes, and on the training split | Could a different evaluation setup give numbers near Table 1? | Under 1 h |
-| A2 | Baseline, seeds 1 and 2 | How large is random variation? | 12 h |
-| A3 | Baseline, batch 16 (may not fit in 8 GB; needs a one-epoch trial first) | Does batch size matter? | 6 h |
 | B1 | Baseline from scratch | Effect of pretraining on the baseline | 6 h |
 | B2 | SPTS from scratch | Gain when neither model is pretrained | 14 h |
 | C1 | SPTS, seeds 1 and 2 | Is the SPTS gain stable? | 29 h |
 | C2 | Baseline plus one module at a time: SPD-Conv, SPPFCSPC, TSFP | Which module contributes what? | 18–43 h |
 
-Suggested order: A (about 19 h), then B (about 20 h), then C (about 47–72 h). A comes first because the baseline gap has nothing to do with the SPTS code and is cheaper to study. SPTS at batch 16 needs a GPU with more memory and is not estimated here.
-
-Any such run would be reported in addition to the results above, not in place of them. Comparisons between settings would use val only.
+The logs and weights from these runs are kept locally and are not in this repository.
 
 ### Original records
 
-A read-only search of the author's user folder on the current computer found no original weights, `results.csv`, `args.yaml` or VisDrone training logs. The older SPTS logs in `runs/detect/train4` and `train8` used a different dataset (`PoseData`) and contain no results. The original records may be on another computer.
+A read-only search of the author's user folder on the current computer found no original weights, `results.csv`, `args.yaml` or VisDrone training logs. The older SPTS logs in `runs/detect/train4` and `train8` used a different dataset (`PoseData`) and contain no results. The author has confirmed that the original records, including any on an older computer, can no longer be found. The numbers in Table 1 therefore cannot be checked against the original runs.
 
 ---
 
 ## 中文
 
-运行时间为 2026 年 12 月 28 至 29 日，代码为 commit `2497cfc`，每个模型正式跑一次。
+运行时间为 2026 年 12 月 28 至 30 日，代码为 commit `2497cfc`。每个模型正式跑一次，之后做了对照实验（第 5 节）。
 
-**本次没有复现出论文的数字。** YOLOv8n-SPTS 在 val 和 test 上的四项指标都高于 YOLOv8n 基线，但两个模型都明显低于论文表 1，提升幅度也比论文小得多。没有找到原始训练记录（见[原始记录](#原始记录)），所以无法与论文当时的运行直接比对。
+**本次没有复现出论文的数字。** YOLOv8n-SPTS 在 val 和 test 上的四项指标都高于 YOLOv8n 基线，但两个模型都明显低于论文表 1，提升幅度也比论文小得多。原始训练记录已找不到（见[原始记录](#原始记录)），所以无法与论文当时的运行直接比对。
 
 ### 1. 结果对比
 
@@ -181,7 +213,7 @@ A read-only search of the author's user folder on the current computer found no 
 | 本次 val | +3.56 | +2.69 | +3.38 | +2.36 |
 | 本次 test-dev | +3.09 | +1.40 | +2.43 | +1.40 |
 
-每个模型只跑了一次，不同随机种子之间的波动未知。
+以上是主要结果，每个模型用种子 0 正式跑一次。基线另外两个种子的结果见第 5 节。SPTS 只跑了一个种子，它在不同种子之间的波动未知。
 
 **各类别 mAP50，基线 → SPTS**
 
@@ -234,10 +266,12 @@ A read-only search of the author's user folder on the current computer found no 
 
 - **差距不只出现在 SPTS 上。** 未修改的 YOLOv8n 基线，val mAP50 也比论文低 6.63 个点。
 - **评估划分解释不了差距。** 两个模型在 val 和 test-dev 上都与表 1 对不上。
-- **不是训练提前结束造成的。** 第 200 轮以后，两个模型的 val mAP50 最多只再升 0.3 个点。这只对本次设置成立。
+- **不是训练提前结束造成的。** 第 200 轮以后，每次运行（包括对照实验）的 val mAP50 最多只再升 0.3 个点。这只对本次设置成立。
 - **标签转换没有漏框。** 三个划分里，每张图的标签数都与有效标注数一致。
 - **每图最多 300 个检测框的限制不是主要因素。** 目标超过 300 个的图，val 548 张里只有 3 张，test-dev 1610 张里只有 7 张。
 - **两个模型得到的预训练权重不对等。** 基线载入 319/355 项，SPTS 只有 49/427 项。这对精度的影响还没有测过。
+- **试过的种子和 batch 解释不了基线的差距。** 四次基线运行（batch 8 的种子 0、1、2，以及 batch 16 的种子 0）的 val mAP50 在 34.94 到 35.94 之间，最高的一次仍比论文低 5.86 个点（A2、A3）。
+- **评估输入尺寸解释不了 SPTS 的数字。** 在 640、800、960、1280 下，SPTS 的 val mAP50 最高为 42.99，论文为 52.6。即使在它自己的训练图片上（640），也只有 48.23（A1）。
 
 #### 可能原因（推测，未验证）
 
@@ -245,35 +279,65 @@ A read-only search of the author's user folder on the current computer found no 
 |---|---|---|
 | 论文用了别的 Ultralytics 版本或代码 | 论文对比了 YOLOv10n，而本仓库的 8.0.227 代码里没有它，说明至少这个模型用的是别的代码 | 找到原始代码，或换版本重跑基线 |
 | SPTS 载入的预训练权重少，压低了提升 | 载入 49/427 项，基线为 319/355 项 | 两个模型都从头训练（B1、B2） |
-| batch 不同 | 论文未说明。但梯度都会累积到名义 batch 64，影响可能有限 | 基线改用 batch 16（A3） |
-| 随机波动 | 每个模型只跑了一次 | 增加随机种子（A2、C1） |
+| 论文的基线是用更大的输入尺寸评估的 | 本次基线在 960 下 mAP50 为 42.08、mAP50-95 为 25.41，接近表 1。不支持的证据：论文写的是 640，P 仍低 4.95 个点，而且 SPTS 在任何尺寸下都对不上，所以可能只是巧合 | 找到原始评估命令或日志 |
+| 随机波动或 batch 对 SPTS 的影响比对基线大 | SPTS 只跑了一个种子和一种 batch | 增加 SPTS 的种子（C1）；用显存更大的 GPU 跑 SPTS batch 16 |
 | 原始 SPTS 网络与现在的不同 | 论文没写 stride 等细节 | 找到原始配置，或做模块消融（C2） |
 
 论文图 6 还有一条线索：目测曲线终点与表 1 的数值接近。训练曲线通常在 val 上计算，所以表 1 可能来自 val。另外，图中曲线到第 300 轮仍在上升，而本次约第 200 轮后就基本持平。这是对一张小图的目测，不是测量结果。
 
 #### 未知
 
-- 基线的 val mAP50 为什么低 6.63 个点：**原因未确定。**
+- 基线的 val mAP50 为什么低 6.63 个点（四次基线运行为 5.86 到 6.86）：**原因未确定。**
 - SPTS 的提升为什么是 +3.38 而不是 +10.8 个点：**原因未确定。**
 
-### 5. 对照实验方案（尚未运行）
+### 5. 对照实验
 
-用时按同一台笔记本估算，依据是实测平均每轮 73 秒（基线）和 172 秒（SPTS），并假设跑满 300 轮；如果早停会更短。
+这些结果是对第 1 节的补充，不替换正式结果。设置在开跑前已定好，只在 val 上评估（A1 另加训练集）。所有运行都正常结束，并全部列出；只有一次确认 batch 16 显存够用的 1 轮试跑没有列入。数值单位为 %。
+
+**A1. 现有 `best.pt` 换输入尺寸评估（不训练）**
+
+| 模型 | 划分，输入尺寸 | P | R | mAP50 | mAP50-95 |
+|---|---|---|---|---|---|
+| YOLOv8n | val，640 | 45.95 | 34.89 | 35.17 | 20.58 |
+| YOLOv8n | val，800 | 50.12 | 38.32 | 39.82 | 23.81 |
+| YOLOv8n | val，960 | 49.15 | 41.77 | 42.08 | 25.41 |
+| YOLOv8n | val，1280 | 51.17 | 43.37 | 43.93 | 26.38 |
+| YOLOv8n | 训练集，640 | 57.03 | 41.18 | 44.23 | 26.68 |
+| YOLOv8n-SPTS | val，640 | 49.54 | 37.59 | 38.56 | 22.95 |
+| YOLOv8n-SPTS | val，800 | 50.66 | 41.57 | 42.18 | 25.41 |
+| YOLOv8n-SPTS | val，960 | 49.75 | 42.90 | 42.99 | 25.84 |
+| YOLOv8n-SPTS | val，1280 | 50.48 | 42.76 | 42.03 | 24.68 |
+| YOLOv8n-SPTS | 训练集，640 | 58.07 | 45.03 | 48.23 | 29.41 |
+
+评估 batch 为 4，所以 val 640 的数字与第 1 节最多相差 0.03 个点。
+
+**A2 和 A3. 基线换种子、换 batch 16（val，640）**
+
+| 运行 | 种子 | batch | 轮数（最佳） | P | R | mAP50 | mAP50-95 |
+|---|---|---|---|---|---|---|---|
+| 正式基线 | 0 | 8 | 273（223） | 45.98 | 34.90 | 35.17 | 20.58 |
+| A2 | 1 | 8 | 300（264） | 46.59 | 35.36 | 35.94 | 21.03 |
+| A2 | 2 | 8 | 236（186） | 46.59 | 34.36 | 35.28 | 20.66 |
+| A3 | 0 | 16 | 227（177） | 44.08 | 35.31 | 34.94 | 20.38 |
+| 论文表 1 | – | – | – | 54.1 | 39.8 | 41.8 | 24.9 |
+
+- **种子：** batch 8 的三个种子，mAP50 平均 35.46，最高与最低相差 0.77 个点。只有三次运行，只能粗略反映波动。
+- **batch：** batch 16 的 mAP50 比正式基线低 0.23 个点，小于种子之间的差别。P 低了 1.90 个点，大于种子之间的 0.61 个点，但 batch 16 只跑了一次，不能断定是 batch 造成的。
+- **SPTS 与所有基线运行比较：** 唯一一次 SPTS 运行（mAP50 38.55）的四项指标都高于全部四次基线运行，mAP50 高 2.61 到 3.61 个点。论文为 +10.8。
+
+**没有运行的实验**
+
+目前不打算继续训练。用时按同一台笔记本、跑满 300 轮估算。
 
 | 编号 | 实验 | 要回答的问题 | 用时 |
 |---|---|---|---|
-| A1 | 用现有 `best.pt` 在 val 上换输入尺寸评估，并在训练集上评估 | 换一种评估方式能否得到接近表 1 的数字 | 1 小时内 |
-| A2 | 基线，随机种子 1 和 2 | 随机波动有多大 | 12 小时 |
-| A3 | 基线，batch 16（8 GB 显存可能不够，需先试跑 1 轮） | batch 是否有影响 | 6 小时 |
 | B1 | 基线从头训练 | 预训练对基线的影响 | 6 小时 |
 | B2 | SPTS 从头训练 | 两者都不用预训练时的提升 | 14 小时 |
 | C1 | SPTS，随机种子 1 和 2 | SPTS 的提升是否稳定 | 29 小时 |
 | C2 | 基线每次只加一个模块：SPD-Conv、SPPFCSPC、TSFP | 各模块分别贡献多少 | 18–43 小时 |
 
-建议顺序：A（约 19 小时）、B（约 20 小时）、C（约 47–72 小时）。先做 A，是因为基线的差距与 SPTS 代码无关，查起来也更省时间。SPTS 用 batch 16 需要更大显存的 GPU，这里不估算。
-
-这些实验的结果只会作为补充报告，不会替换上面的结果。不同设置之间的比较只看 val。
+这些运行的日志和权重保存在本地，没有放进本仓库。
 
 ### 原始记录
 
-在作者当前电脑的用户文件夹里做了只读搜索，没有找到原始权重、`results.csv`、`args.yaml` 或 VisDrone 训练日志。`runs/detect/train4` 和 `train8` 里的旧 SPTS 日志用的是另一个数据集（`PoseData`），也没有结果。原始记录可能在另一台电脑上。
+在作者当前电脑的用户文件夹里做了只读搜索，没有找到原始权重、`results.csv`、`args.yaml` 或 VisDrone 训练日志。`runs/detect/train4` 和 `train8` 里的旧 SPTS 日志用的是另一个数据集（`PoseData`），也没有结果。作者已确认，原始记录（包括旧电脑上的）已找不到，因此表 1 的数字无法与当时的运行核对。
